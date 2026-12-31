@@ -30,3 +30,58 @@
     background: #5e6681;
   }
 }
+
+.btn-gold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 2px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    #77530a,
+    #ffd277,
+    #77530a,
+    #77530a,
+    #ffd277,
+    #77530a
+  );
+  background-size: 250%;
+  background-position: left;
+  color: #ffd277;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-position 1s ease, transform 0.15s ease, opacity 0.2s ease;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.842);
+  z-index: -1;
+  transition: background-color 0.3s ease;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-position: right;
+}
+
+.btn-gold:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-gold:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

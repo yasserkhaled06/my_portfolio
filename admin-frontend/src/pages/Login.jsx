@@ -95,7 +95,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={submitting}
-            className="mx-auto my-5 inline-flex items-center justify-center gap-2 rounded bg-[#ffeba7] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 ease-in-out hover:bg-[#5e6681] hover:text-[#ffeba7] hover:shadow-[0_8px_24px_0_rgb(16_39_112_/_20%)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-gold mx-auto my-5 w-40 px-6 py-2.5"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {submitting ? 'Logging in...' : 'Login'}

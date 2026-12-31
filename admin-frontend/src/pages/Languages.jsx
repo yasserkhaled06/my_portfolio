@@ -115,7 +115,7 @@ export default function Languages() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7]"
+          className="btn-gold px-5 py-2.5"
         >
           <Plus className="h-4 w-4" />
           Add Language
@@ -261,7 +261,7 @@ export default function Languages() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-5 py-2 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7] disabled:opacity-60"
+              className="btn-gold px-6 py-2"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {editing ? 'Update Language' : 'Create Language'}
