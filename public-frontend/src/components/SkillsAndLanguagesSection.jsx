@@ -53,9 +53,22 @@ export default function SkillsAndLanguagesSection({
                   {items.map((skill) => (
                     <div key={skill.id}>
                       <div className="mb-1.5 flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-200">
-                          {skill.name}
-                        </span>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-700/80 bg-slate-800/80">
+                            {skill.icon_url ? (
+                              <img
+                                src={skill.icon_url}
+                                alt={skill.name}
+                                className="h-4 w-4 object-contain"
+                              />
+                            ) : (
+                              <Wrench className="h-3.5 w-3.5 text-indigo-400" />
+                            )}
+                          </div>
+                          <span className="font-medium text-slate-200">
+                            {skill.name}
+                          </span>
+                        </div>
                         {skill.proficiency !== null &&
                           skill.proficiency !== undefined && (
                             <span className="text-xs text-slate-400">
