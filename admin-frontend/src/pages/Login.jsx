@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { AlertCircle, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
@@ -36,86 +36,78 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-slate-200/80">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Portfolio Admin
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Sign in to manage your portfolio content
-          </p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#1f2029] px-4">
+      <div className="w-full max-w-[320px] rounded-md bg-[#2a2b38] px-6 py-8 text-center shadow-2xl">
+        <h4 className="mb-5 text-2xl font-medium text-[#f5f5f5]">Log In!</h4>
 
         {error && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="mb-4 flex items-start gap-2 rounded bg-red-500/15 px-3 py-2 text-left text-xs text-red-300 ring-1 ring-red-500/30">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+        <form onSubmit={handleSubmit}>
+          <div className="mt-2.5 flex items-center justify-center gap-2 rounded bg-[#1f2029] px-4 py-2.5">
+            <svg
+              className="h-4 w-4 shrink-0 fill-[#ffeba7]"
+              viewBox="0 0 500 500"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@portfolio.com"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+              <path d="M207.8 20.73c-93.45 18.32-168.7 93.66-187 187.1c-27.64 140.9 68.65 266.2 199.1 285.1c19.01 2.888 36.17-12.26 36.17-31.49l.0001-.6631c0-15.74-11.44-28.88-26.84-31.24c-84.35-12.98-149.2-86.13-149.2-174.2c0-102.9 88.61-185.5 193.4-175.4c91.54 8.869 158.6 91.25 158.6 183.2l0 16.16c0 22.09-17.94 40.05-40 40.05s-40.01-17.96-40.01-40.05v-120.1c0-8.847-7.161-16.02-16.01-16.02l-31.98 .0036c-7.299 0-13.2 4.992-15.12 11.68c-24.85-12.15-54.24-16.38-86.06-5.106c-38.75 13.73-68.12 48.91-73.72 89.64c-9.483 69.01 43.81 128 110.9 128c26.44 0 50.43-9.544 69.59-24.88c24 31.3 65.23 48.69 109.4 37.49C465.2 369.3 496 324.1 495.1 277.2V256.3C495.1 107.1 361.2-9.332 207.8 20.73zM239.1 304.3c-26.47 0-48-21.56-48-48.05s21.53-48.05 48-48.05s48 21.56 48 48.05S266.5 304.3 239.1 304.3z" />
+            </svg>
+            <input
+              autoComplete="email"
+              id="logemail"
+              placeholder="Email"
+              className="w-full border-none bg-transparent text-sm text-[#d3d3d3] placeholder:text-[#888894] placeholder:transition-opacity placeholder:duration-300 focus:outline-none focus:placeholder:opacity-0"
+              name="logemail"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+          <div className="mt-2.5 flex items-center justify-center gap-2 rounded bg-[#1f2029] px-4 py-2.5">
+            <svg
+              className="h-4 w-4 shrink-0 fill-[#ffeba7]"
+              viewBox="0 0 500 500"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+              <path d="M80 192V144C80 64.47 144.5 0 224 0C303.5 0 368 64.47 368 144V192H384C419.3 192 448 220.7 448 256V448C448 483.3 419.3 512 384 512H64C28.65 512 0 483.3 0 448V256C0 220.7 28.65 192 64 192H80zM144 192H304V144C304 99.82 268.2 64 224 64C179.8 64 144 99.82 144 144V192z" />
+            </svg>
+            <input
+              autoComplete="current-password"
+              id="logpass"
+              placeholder="Password"
+              className="w-full border-none bg-transparent text-sm text-[#d3d3d3] placeholder:text-[#888894] placeholder:transition-opacity placeholder:duration-300 focus:outline-none focus:placeholder:opacity-0"
+              name="logpass"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mx-auto my-5 inline-flex items-center justify-center gap-2 rounded bg-[#ffeba7] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 ease-in-out hover:bg-[#5e6681] hover:text-[#ffeba7] hover:shadow-[0_8px_24px_0_rgb(16_39_112_/_20%)] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Signing in...
-              </>
-            ) : (
-              'Sign In'
-            )}
+            {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {submitting ? 'Logging in...' : 'Login'}
           </button>
+
+          <a
+            href="#"
+            onClick={(e) => e.preventDefault()}
+            className="block text-xs text-[#f5f5f5] transition-colors duration-300 ease-out hover:text-[#ffeba7]"
+          >
+            Forgot your password?
+          </a>
         </form>
       </div>
     </div>
