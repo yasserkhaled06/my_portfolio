@@ -13,6 +13,7 @@ class Skill extends Model
         'name',
         'category',
         'proficiency',
+        'icon_path',
     ];
 
     protected function casts(): array

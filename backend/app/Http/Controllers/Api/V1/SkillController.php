@@ -7,12 +7,17 @@ use App\Http\Requests\Api\V1\StoreSkillRequest;
 use App\Http\Requests\Api\V1\UpdateSkillRequest;
 use App\Http\Resources\Api\V1\SkillResource;
 use App\Models\Skill;
+use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class SkillController extends Controller
 {
+    public function __construct(
+        private readonly ImageService $imageService
+    ) {}
+
     public function index(): AnonymousResourceCollection
     {
         $skills = Skill::orderBy('category')->orderBy('name')->get();
@@ -27,7 +32,13 @@ class SkillController extends Controller
 
     public function store(StoreSkillRequest $request): JsonResponse
     {
-        $skill = Skill::create($request->validated());
+        $data = $request->safe()->except(['icon']);
+
+        if ($request->hasFile('icon')) {
+            $data['icon_path'] = $this->imageService->upload($request->file('icon'), 'skills');
+        }
+
+        $skill = Skill::create($data);
 
         return (new SkillResource($skill))
             ->response()
@@ -36,13 +47,24 @@ class SkillController extends Controller
 
     public function update(UpdateSkillRequest $request, Skill $skill): SkillResource
     {
-        $skill->update($request->validated());
+        $data = $request->safe()->except(['icon']);
+
+        if ($request->hasFile('icon')) {
+            $data['icon_path'] = $this->imageService->replace(
+                $request->file('icon'),
+                $skill->icon_path,
+                'skills'
+            );
+        }
+
+        $skill->update($data);
 
         return new SkillResource($skill);
     }
 
     public function destroy(Skill $skill): JsonResponse
     {
+        $this->imageService->delete($skill->icon_path);
         $skill->delete();
 
         return response()->json([

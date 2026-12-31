@@ -14,6 +14,8 @@ class SkillResource extends JsonResource
             'name' => $this->name,
             'category' => $this->category,
             'proficiency' => $this->proficiency,
+            'icon_path' => $this->icon_path,
+            'icon_url' => $this->icon_path ? asset('storage/' . $this->icon_path) : null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
