@@ -2,7 +2,14 @@
 
 @layer base {
   body {
-    @apply bg-[#1f2029] text-[#f5f5f5] antialiased;
+    @apply bg-[#1f2029] text-[#f5f5f5] antialiased italic;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-style: italic;
   }
 
   ::-webkit-scrollbar {
