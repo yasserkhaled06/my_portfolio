@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  ShieldCheck,
   Wrench,
   X,
 } from 'lucide-react'
@@ -66,9 +65,11 @@ export default function Layout() {
       >
         <div className="flex h-16 items-center justify-between border-b border-[#353746] px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffeba7] text-[#1f2029] shadow-[0_6px_18px_0_rgb(255_235_167_/_20%)]">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Portfolio Admin Logo"
+              className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-sm"
+            />
             <div>
               <p className="text-sm font-bold leading-tight text-[#f5f5f5]">
                 Portfolio Admin
