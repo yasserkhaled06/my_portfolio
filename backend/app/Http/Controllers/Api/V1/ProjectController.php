@@ -32,10 +32,23 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request): JsonResponse
     {
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except(['image', 'images']);
+
+        $uploadedPaths = [];
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $this->imageService->upload($request->file('image'), 'projects');
+            $uploadedPaths[] = $this->imageService->upload($request->file('image'), 'projects');
+        }
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $uploadedPaths[] = $this->imageService->upload($file, 'projects');
+            }
+        }
+
+        if (count($uploadedPaths) > 0) {
+            $data['images'] = $uploadedPaths;
+            $data['image_path'] = $uploadedPaths[0];
         }
 
         $project = Project::create($data);
@@ -47,14 +60,44 @@ class ProjectController extends Controller
 
     public function update(UpdateProjectRequest $request, Project $project): ProjectResource
     {
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except(['image', 'images', 'existing_images', 'keep_existing_images']);
+
+        $currentPaths = is_array($project->images) && count($project->images) > 0
+            ? $project->images
+            : ($project->image_path ? [$project->image_path] : []);
+
+        $shouldSyncExisting = $request->has('existing_images') || $request->boolean('keep_existing_images');
+
+        if ($shouldSyncExisting) {
+            $retainedUrls = $request->input('existing_images', []);
+            $retainedPaths = array_values(array_filter(
+                $currentPaths,
+                fn (string $path) => in_array(asset('storage/' . $path), $retainedUrls, true)
+                    || in_array($path, $retainedUrls, true)
+            ));
+
+            foreach (array_diff($currentPaths, $retainedPaths) as $removedPath) {
+                $this->imageService->delete($removedPath);
+            }
+
+            $finalPaths = $retainedPaths;
+        } else {
+            $finalPaths = $currentPaths;
+        }
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $this->imageService->replace(
-                $request->file('image'),
-                $project->image_path,
-                'projects'
-            );
+            $finalPaths[] = $this->imageService->upload($request->file('image'), 'projects');
+        }
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $finalPaths[] = $this->imageService->upload($file, 'projects');
+            }
+        }
+
+        if ($shouldSyncExisting || $request->hasFile('image') || $request->hasFile('images')) {
+            $data['images'] = array_values($finalPaths);
+            $data['image_path'] = $data['images'][0] ?? null;
         }
 
         $project->update($data);
@@ -64,7 +107,15 @@ class ProjectController extends Controller
 
     public function destroy(Project $project): JsonResponse
     {
-        $this->imageService->delete($project->image_path);
+        $allPaths = array_unique(array_filter([
+            $project->image_path,
+            ...(is_array($project->images) ? $project->images : []),
+        ]));
+
+        foreach ($allPaths as $path) {
+            $this->imageService->delete($path);
+        }
+
         $project->delete();
 
         return response()->json([

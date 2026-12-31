@@ -21,6 +21,11 @@ class UpdateProjectRequest extends FormRequest
             'github_url' => ['nullable', 'url', 'max:2048'],
             'live_url' => ['nullable', 'url', 'max:2048'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'existing_images' => ['nullable', 'array'],
+            'existing_images.*' => ['string'],
+            'keep_existing_images' => ['sometimes', 'boolean'],
             'is_featured' => ['sometimes', 'boolean'],
         ];
     }

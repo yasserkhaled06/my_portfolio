@@ -16,6 +16,7 @@ class Project extends Model
         'github_url',
         'live_url',
         'image_path',
+        'images',
         'is_featured',
     ];
 
@@ -23,6 +24,7 @@ class Project extends Model
     {
         return [
             'technologies' => 'array',
+            'images' => 'array',
             'is_featured' => 'boolean',
         ];
     }

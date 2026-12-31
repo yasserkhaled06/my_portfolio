@@ -21,6 +21,8 @@ class StoreProjectRequest extends FormRequest
             'github_url' => ['nullable', 'url', 'max:2048'],
             'live_url' => ['nullable', 'url', 'max:2048'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'is_featured' => ['sometimes', 'boolean'],
         ];
     }

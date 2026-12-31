@@ -4,11 +4,13 @@ import {
   ExternalLink,
   FolderKanban,
   ImagePlus,
+  Images,
   Loader2,
   Pencil,
   Plus,
   Star,
   Trash2,
+  X,
 } from 'lucide-react'
 import api from '../services/api'
 import Modal from '../components/Modal'
@@ -22,7 +24,6 @@ const initialForm = {
   github_url: '',
   live_url: '',
   is_featured: false,
-  image: null,
 }
 
 const inputCls =
@@ -34,7 +35,8 @@ export default function Projects() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(initialForm)
-  const [preview, setPreview] = useState(null)
+  const [existingImages, setExistingImages] = useState([])
+  const [newImages, setNewImages] = useState([]) // [{ file, url }]
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -56,15 +58,29 @@ export default function Projects() {
     fetchProjects()
   }, [])
 
+  const clearNewImagePreviews = (items) => {
+    items.forEach((item) => URL.revokeObjectURL(item.url))
+  }
+
+  const closeModal = () => {
+    clearNewImagePreviews(newImages)
+    setNewImages([])
+    setExistingImages([])
+    setModalOpen(false)
+  }
+
   const openCreate = () => {
+    clearNewImagePreviews(newImages)
     setEditing(null)
     setForm(initialForm)
-    setPreview(null)
+    setExistingImages([])
+    setNewImages([])
     setFormError('')
     setModalOpen(true)
   }
 
   const openEdit = (project) => {
+    clearNewImagePreviews(newImages)
     setEditing(project)
     setForm({
       title: project.title || '',
@@ -75,18 +91,48 @@ export default function Projects() {
       github_url: project.github_url || '',
       live_url: project.live_url || '',
       is_featured: Boolean(project.is_featured),
-      image: null,
     })
-    setPreview(project.image_path || null)
+    const currentImages = Array.isArray(project.images) && project.images.length > 0
+      ? project.images
+      : project.image_path
+      ? [project.image_path]
+      : []
+    setExistingImages(currentImages)
+    setNewImages([])
     setFormError('')
     setModalOpen(true)
   }
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setForm((prev) => ({ ...prev, image: file }))
-    setPreview(URL.createObjectURL(file))
+  const handleImagesChange = (e) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+
+    const totalCount = existingImages.length + newImages.length + files.length
+    if (totalCount > 10) {
+      setFormError('You can upload up to 10 images per project.')
+      e.target.value = ''
+      return
+    }
+
+    const added = files.map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }))
+    setNewImages((prev) => [...prev, ...added])
+    setFormError('')
+    e.target.value = ''
+  }
+
+  const removeExistingImage = (index) => {
+    setExistingImages((prev) => prev.filter((_, idx) => idx !== index))
+  }
+
+  const removeNewImage = (index) => {
+    setNewImages((prev) => {
+      const target = prev[index]
+      if (target) URL.revokeObjectURL(target.url)
+      return prev.filter((_, idx) => idx !== index)
+    })
   }
 
   const handleSubmit = async (e) => {
@@ -113,12 +159,17 @@ export default function Projects() {
       payload.append('github_url', form.github_url || '')
       payload.append('live_url', form.live_url || '')
       payload.append('is_featured', form.is_featured ? '1' : '0')
-      if (form.image) {
-        payload.append('image', form.image)
-      }
+
+      newImages.forEach(({ file }) => {
+        payload.append('images[]', file)
+      })
 
       if (editing) {
         payload.append('_method', 'PUT')
+        payload.append('keep_existing_images', '1')
+        existingImages.forEach((url) => {
+          payload.append('existing_images[]', url)
+        })
         await api.post(`/projects/${editing.id}`, payload)
         setToast({ type: 'success', message: 'Project updated successfully.' })
       } else {
@@ -126,7 +177,7 @@ export default function Projects() {
         setToast({ type: 'success', message: 'Project created successfully.' })
       }
 
-      setModalOpen(false)
+      closeModal()
       await fetchProjects()
     } catch (err) {
       const errors = err.response?.data?.errors
@@ -153,6 +204,8 @@ export default function Projects() {
       setDeleting(false)
     }
   }
+
+  const totalPreviewCount = existingImages.length + newImages.length
 
   return (
     <div className="space-y-6">
@@ -188,104 +241,119 @@ export default function Projects() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="flex flex-col overflow-hidden rounded-xl border border-[#353746] bg-[#2a2b38] shadow-lg transition hover:border-[#ffeba7]/40"
-            >
-              <div className="relative h-44 bg-[#1f2029]">
-                {project.image_path ? (
-                  <img
-                    src={project.image_path}
-                    alt={project.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-[#5e6681]">
-                    <FolderKanban className="h-10 w-10" />
-                  </div>
-                )}
-                {project.is_featured && (
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#ffeba7] px-2.5 py-0.5 text-xs font-bold text-[#1f2029] shadow-sm">
-                    <Star className="h-3 w-3 fill-current" />
-                    Featured
-                  </span>
-                )}
-              </div>
+          {projects.map((project) => {
+            const gallery =
+              Array.isArray(project.images) && project.images.length > 0
+                ? project.images
+                : project.image_path
+                ? [project.image_path]
+                : []
 
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-base font-semibold text-[#f5f5f5]">
-                  {project.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-[#9ca3af]">
-                  {project.description}
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {(project.technologies || []).map((tech, idx) => (
-                    <span
-                      key={`${tech}-${idx}`}
-                      className="rounded bg-[#1f2029] px-2 py-0.5 text-xs font-medium text-[#ffeba7]"
-                    >
-                      {tech}
+            return (
+              <div
+                key={project.id}
+                className="flex flex-col overflow-hidden rounded-xl border border-[#353746] bg-[#2a2b38] shadow-lg transition hover:border-[#ffeba7]/40"
+              >
+                <div className="relative h-44 bg-[#1f2029]">
+                  {gallery[0] ? (
+                    <img
+                      src={gallery[0]}
+                      alt={project.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-[#5e6681]">
+                      <FolderKanban className="h-10 w-10" />
+                    </div>
+                  )}
+                  {project.is_featured && (
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#ffeba7] px-2.5 py-0.5 text-xs font-bold text-[#1f2029] shadow-sm">
+                      <Star className="h-3 w-3 fill-current" />
+                      Featured
                     </span>
-                  ))}
+                  )}
+                  {gallery.length > 1 && (
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#1f2029]/85 px-2.5 py-0.5 text-[11px] font-medium text-[#ffeba7] ring-1 ring-[#ffeba7]/30">
+                      <Images className="h-3 w-3" />
+                      {gallery.length}
+                    </span>
+                  )}
                 </div>
 
-                <div className="mt-auto flex items-center justify-between border-t border-[#353746] pt-4 mt-4">
-                  <div className="flex items-center gap-2">
-                    {project.github_url && (
-                      <a
-                        href={project.github_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
-                        title="GitHub Repository"
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-base font-semibold text-[#f5f5f5]">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-sm text-[#9ca3af]">
+                    {project.description}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {(project.technologies || []).map((tech, idx) => (
+                      <span
+                        key={`${tech}-${idx}`}
+                        className="rounded bg-[#1f2029] px-2 py-0.5 text-xs font-medium text-[#ffeba7]"
                       >
-                        <Code2 className="h-4 w-4" />
-                      </a>
-                    )}
-                    {project.live_url && (
-                      <a
-                        href={project.live_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
-                        title="Live Demo"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    )}
+                        {tech}
+                      </span>
+                    ))}
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(project)}
-                      className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
-                      title="Edit"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(project)}
-                      className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-red-500/15 hover:text-red-400"
-                      title="Delete"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                  <div className="mt-auto flex items-center justify-between border-t border-[#353746] pt-4 mt-4">
+                    <div className="flex items-center gap-2">
+                      {project.github_url && (
+                        <a
+                          href={project.github_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
+                          title="GitHub Repository"
+                        >
+                          <Code2 className="h-4 w-4" />
+                        </a>
+                      )}
+                      {project.live_url && (
+                        <a
+                          href={project.live_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
+                          title="Live Demo"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(project)}
+                        className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
+                        title="Edit"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(project)}
+                        className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-red-500/15 hover:text-red-400"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={closeModal}
         title={editing ? 'Edit Project' : 'Add Project'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -364,27 +432,81 @@ export default function Projects() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
-              Project Image
-            </label>
-            <div className="flex items-center gap-4">
-              {preview ? (
-                <img
-                  src={preview}
-                  alt="Preview"
-                  className="h-20 w-32 rounded border border-[#353746] object-cover"
-                />
-              ) : (
-                <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-[#5e6681] bg-[#1f2029] text-[#5e6681]">
-                  <ImagePlus className="h-6 w-6" />
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
+                Project Images <span className="normal-case text-[#9ca3af]">(up to 10)</span>
+              </label>
+              <span className="text-xs text-[#ffeba7]">
+                {totalPreviewCount}/10 selected
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              {existingImages.map((url, idx) => (
+                <div
+                  key={`existing-${idx}`}
+                  className="group relative h-20 overflow-hidden rounded border border-[#353746] bg-[#1f2029]"
+                >
+                  <img
+                    src={url}
+                    alt={`Existing ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeExistingImage(idx)}
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white opacity-90 transition hover:bg-red-500"
+                    title="Remove image"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                  {idx === 0 && (
+                    <span className="absolute bottom-1 left-1 rounded bg-[#ffeba7] px-1.5 py-0.5 text-[9px] font-bold text-[#1f2029]">
+                      Cover
+                    </span>
+                  )}
                 </div>
+              ))}
+
+              {newImages.map((item, idx) => (
+                <div
+                  key={`new-${idx}`}
+                  className="group relative h-20 overflow-hidden rounded border border-[#ffeba7]/50 bg-[#1f2029]"
+                >
+                  <img
+                    src={item.url}
+                    alt={`New ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeNewImage(idx)}
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white opacity-90 transition hover:bg-red-500"
+                    title="Remove image"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                  {existingImages.length === 0 && idx === 0 && (
+                    <span className="absolute bottom-1 left-1 rounded bg-[#ffeba7] px-1.5 py-0.5 text-[9px] font-bold text-[#1f2029]">
+                      Cover
+                    </span>
+                  )}
+                </div>
+              ))}
+
+              {totalPreviewCount < 10 && (
+                <label className="flex h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded border border-dashed border-[#5e6681] bg-[#1f2029] text-[#9ca3af] transition hover:border-[#ffeba7] hover:text-[#ffeba7]">
+                  <ImagePlus className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">Add images</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleImagesChange}
+                    className="hidden"
+                  />
+                </label>
               )}
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleImageChange}
-                className="block w-full text-xs text-[#d3d3d3] file:mr-3 file:rounded file:border-0 file:bg-[#1f2029] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#ffeba7] hover:file:bg-[#353746]"
-              />
             </div>
           </div>
 
@@ -403,7 +525,7 @@ export default function Projects() {
           <div className="flex justify-end gap-3 border-t border-[#353746] pt-4">
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={closeModal}
               className="rounded bg-[#1f2029] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#d3d3d3] transition hover:bg-[#353746]"
             >
               Cancel
