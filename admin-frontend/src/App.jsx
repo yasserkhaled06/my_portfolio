@@ -5,13 +5,11 @@ import Layout from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
+import Experiences from './pages/Experiences'
+import Educations from './pages/Educations'
 import Certifications from './pages/Certifications'
-
-const Placeholder = ({ title }) => (
-  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-    {title} management coming next.
-  </div>
-)
+import Skills from './pages/Skills'
+import Languages from './pages/Languages'
 
 export default function App() {
   return (
@@ -23,11 +21,11 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/projects" element={<Projects />} />
-              <Route path="/experiences" element={<Placeholder title="Experiences" />} />
-              <Route path="/educations" element={<Placeholder title="Education" />} />
+              <Route path="/experiences" element={<Experiences />} />
+              <Route path="/educations" element={<Educations />} />
               <Route path="/certifications" element={<Certifications />} />
-              <Route path="/skills" element={<Placeholder title="Skills" />} />
-              <Route path="/languages" element={<Placeholder title="Languages" />} />
+              <Route path="/skills" element={<Skills />} />
+              <Route path="/languages" element={<Languages />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
