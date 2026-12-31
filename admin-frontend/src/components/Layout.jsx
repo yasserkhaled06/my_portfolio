@@ -63,19 +63,16 @@ export default function Layout() {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#353746] px-5">
+        <div className="flex h-20 items-center justify-between border-b border-[#353746] px-5">
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
-              alt="Portfolio Admin Logo"
-              className="h-10 w-10 rounded-lg bg-white object-contain p-0.5 shadow-sm"
+              alt="Admin Logo"
+              className="h-12 w-12 object-contain"
             />
-            <div>
-              <p className="text-sm font-bold leading-tight text-[#f5f5f5]">
-                Portfolio Admin
-              </p>
-              <p className="text-[11px] text-[#9ca3af]">Management Console</p>
-            </div>
+            <p className="text-lg font-bold tracking-wide text-[#f5f5f5]">
+              Admin
+            </p>
           </div>
           <button
             type="button"
