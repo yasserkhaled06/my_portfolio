@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Pencil, Plus, Trash2, Wrench } from 'lucide-react'
+import { ImagePlus, Loader2, Pencil, Plus, Trash2, Wrench, X } from 'lucide-react'
 import api from '../services/api'
+import Loader from '../components/Loader'
 import Modal from '../components/Modal'
 import ConfirmModal from '../components/ConfirmModal'
 import Toast from '../components/Toast'
@@ -11,7 +12,15 @@ const initialForm = {
   proficiency: 80,
 }
 
-const suggestedCategories = ['Frontend', 'Backend', 'Database', 'DevOps', 'Tools', 'Other']
+const suggestedCategories = [
+  'Frontend',
+  'Backend',
+  'Systems & Networking',
+  'Artificial Intelligence',
+  'Database',
+  'Mobile',
+  'DevOps & Tools',
+]
 
 const inputCls =
   'w-full rounded bg-[#1f2029] px-3.5 py-2.5 text-sm text-[#d3d3d3] placeholder:text-[#7e808c] focus:outline-none focus:ring-1 focus:ring-[#ffeba7]/60'
@@ -22,6 +31,8 @@ export default function Skills() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(initialForm)
+  const [iconFile, setIconFile] = useState(null)
+  const [preview, setPreview] = useState('')
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -46,6 +57,8 @@ export default function Skills() {
   const openCreate = () => {
     setEditing(null)
     setForm(initialForm)
+    setIconFile(null)
+    setPreview('')
     setFormError('')
     setModalOpen(true)
   }
@@ -57,8 +70,17 @@ export default function Skills() {
       category: item.category || '',
       proficiency: item.proficiency ?? 0,
     })
+    setIconFile(null)
+    setPreview(item.icon_url || '')
     setFormError('')
     setModalOpen(true)
+  }
+
+  const handleIconChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setIconFile(file)
+    setPreview(URL.createObjectURL(file))
   }
 
   const handleSubmit = async (e) => {
@@ -67,20 +89,26 @@ export default function Skills() {
     setSaving(true)
 
     try {
-      const payload = {
-        name: form.name,
-        category: form.category,
-        proficiency:
-          form.proficiency === '' || form.proficiency === null
-            ? null
-            : Number(form.proficiency),
+      const formData = new FormData()
+      formData.append('name', form.name)
+      formData.append('category', form.category)
+      if (form.proficiency !== '' && form.proficiency !== null) {
+        formData.append('proficiency', String(Number(form.proficiency)))
+      }
+      if (iconFile) {
+        formData.append('icon', iconFile)
       }
 
       if (editing) {
-        await api.put(`/skills/${editing.id}`, payload)
+        formData.append('_method', 'PUT')
+        await api.post(`/skills/${editing.id}`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        })
         setToast({ type: 'success', message: 'Skill updated successfully.' })
       } else {
-        await api.post('/skills', payload)
+        await api.post('/skills', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        })
         setToast({ type: 'success', message: 'Skill created successfully.' })
       }
 
@@ -132,10 +160,7 @@ export default function Skills() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-[#9ca3af]">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#ffeba7]" />
-          Loading skills...
-        </div>
+        <Loader label="Loading skills..." className="py-16" />
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#353746] bg-[#2a2b38] py-16 text-center">
           <Wrench className="mx-auto h-10 w-10 text-[#5e6681]" />
@@ -156,7 +181,22 @@ export default function Skills() {
               <tbody className="divide-y divide-[#353746]/70">
                 {items.map((item) => (
                   <tr key={item.id} className="transition hover:bg-[#1f2029]/40">
-                    <td className="px-5 py-4 font-medium text-[#f5f5f5]">{item.name}</td>
+                    <td className="px-5 py-4 font-medium text-[#f5f5f5]">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#353746] bg-[#1f2029]">
+                          {item.icon_url ? (
+                            <img
+                              src={item.icon_url}
+                              alt={item.name}
+                              className="h-5 w-5 object-contain"
+                            />
+                          ) : (
+                            <Wrench className="h-4 w-4 text-[#ffd277]" />
+                          )}
+                        </div>
+                        <span>{item.name}</span>
+                      </div>
+                    </td>
                     <td className="px-5 py-4">
                       <span className="inline-flex rounded bg-[#1f2029] px-2.5 py-0.5 text-xs font-medium text-[#ffeba7]">
                         {item.category}
@@ -223,7 +263,7 @@ export default function Skills() {
             <input
               type="text"
               required
-              placeholder="e.g., Laravel, React, Docker"
+              placeholder="Taper votre compétence"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className={inputCls}
@@ -238,6 +278,7 @@ export default function Skills() {
               type="text"
               required
               list="skill-categories"
+              placeholder="Taper votre catégorie"
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
               className={inputCls}
@@ -247,6 +288,48 @@ export default function Skills() {
                 <option key={cat} value={cat} />
               ))}
             </datalist>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
+              Technology Icon
+            </label>
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#353746] bg-[#1f2029]">
+                {preview ? (
+                  <img
+                    src={preview}
+                    alt="Icon preview"
+                    className="h-8 w-8 object-contain"
+                  />
+                ) : (
+                  <Wrench className="h-5 w-5 text-[#5e6681]" />
+                )}
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded bg-[#1f2029] px-3.5 py-2 text-xs font-medium text-[#d3d3d3] ring-1 ring-[#353746] transition hover:text-[#ffd277] hover:ring-[#ffd277]/50">
+                <ImagePlus className="h-4 w-4" />
+                {preview ? 'Change Icon' : 'Upload Icon'}
+                <input
+                  type="file"
+                  accept=".svg,.png,.jpg,.jpeg,.webp"
+                  onChange={handleIconChange}
+                  className="hidden"
+                />
+              </label>
+              {iconFile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIconFile(null)
+                    setPreview(editing?.icon_url || '')
+                  }}
+                  className="rounded p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-red-400"
+                  title="Clear selected file"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div>
