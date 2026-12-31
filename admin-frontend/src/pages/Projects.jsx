@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import {
+  Code2,
   ExternalLink,
   FolderKanban,
-  Github,
   ImagePlus,
   Loader2,
   Pencil,
@@ -239,7 +239,7 @@ export default function Projects() {
                         className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                         title="GitHub Repository"
                       >
-                        <Github className="h-4 w-4" />
+                        <Code2 className="h-4 w-4" />
                       </a>
                     )}
                     {project.live_url && (
