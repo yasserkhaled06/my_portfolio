@@ -6,18 +6,18 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
-        className={`relative z-10 flex max-h-[90vh] w-full ${maxWidth} flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200`}
+        className={`relative z-10 flex max-h-[90vh] w-full ${maxWidth} flex-col rounded-xl border border-[#353746] bg-[#2a2b38] text-[#f5f5f5] shadow-2xl`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+        <div className="flex items-center justify-between border-b border-[#353746] px-6 py-4">
+          <h3 className="text-lg font-semibold text-[#f5f5f5]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />

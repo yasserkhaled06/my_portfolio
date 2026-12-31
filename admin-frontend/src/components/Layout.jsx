@@ -49,42 +49,44 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#1f2029] text-[#f5f5f5]">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-[1px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Fixed left sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 text-slate-100 transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#353746] bg-[#2a2b38] text-[#f5f5f5] transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-[#353746] px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffeba7] text-[#1f2029] shadow-[0_6px_18px_0_rgb(255_235_167_/_20%)]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-bold leading-tight text-white">Portfolio Admin</p>
-              <p className="text-[11px] text-slate-400">Management Console</p>
+              <p className="text-sm font-bold leading-tight text-[#f5f5f5]">
+                Portfolio Admin
+              </p>
+              <p className="text-[11px] text-[#9ca3af]">Management Console</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="rounded-lg p-1.5 text-[#9ca3af] hover:bg-[#1f2029] hover:text-[#ffeba7] lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
           {navItems.map(({ to, label, subtitle, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -92,10 +94,10 @@ export default function Layout() {
               end={end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                `flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/40'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-[#ffeba7] text-[#1f2029] shadow-[0_6px_20px_0_rgb(255_235_167_/_18%)]'
+                    : 'text-[#d3d3d3] hover:bg-[#1f2029] hover:text-[#ffeba7]'
                 }`
               }
             >
@@ -112,11 +114,11 @@ export default function Layout() {
           ))}
         </nav>
 
-        <div className="border-t border-slate-800 p-3">
+        <div className="border-t border-[#353746] p-3">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-red-500/15 hover:text-red-300"
+            className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#d3d3d3] transition hover:bg-red-500/15 hover:text-red-300"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             <span>Logout</span>
@@ -126,27 +128,27 @@ export default function Layout() {
 
       {/* Main area */}
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#353746] bg-[#2a2b38]/95 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-2 text-[#d3d3d3] hover:bg-[#1f2029] hover:text-[#ffeba7] lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-lg font-semibold text-slate-900">{currentTitle}</h1>
+            <h1 className="text-lg font-semibold text-[#f5f5f5]">{currentTitle}</h1>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium text-slate-800">
+              <p className="text-sm font-medium text-[#f5f5f5]">
                 {user?.name || 'Admin'}
               </p>
-              <p className="text-xs text-slate-500">{user?.email || ''}</p>
+              <p className="text-xs text-[#9ca3af]">{user?.email || ''}</p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1f2029] text-sm font-bold text-[#ffeba7] ring-1 ring-[#ffeba7]/40">
               {(user?.name || 'A').charAt(0).toUpperCase()}
             </div>
           </div>

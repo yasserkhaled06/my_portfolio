@@ -13,10 +13,10 @@ export default function ConfirmModal({
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
           <AlertTriangle className="h-5 w-5" />
         </div>
-        <p className="pt-1 text-sm text-slate-600">{message}</p>
+        <p className="pt-1 text-sm text-[#d3d3d3]">{message}</p>
       </div>
 
       <div className="mt-6 flex justify-end gap-3">
@@ -24,7 +24,7 @@ export default function ConfirmModal({
           type="button"
           onClick={onClose}
           disabled={loading}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          className="rounded bg-[#1f2029] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#d3d3d3] transition hover:bg-[#353746] disabled:opacity-50"
         >
           Cancel
         </button>
@@ -32,9 +32,9 @@ export default function ConfirmModal({
           type="button"
           onClick={onConfirm}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded bg-red-500/90 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-red-500 disabled:opacity-60"
         >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {confirmLabel}
         </button>
       </div>

@@ -13,6 +13,9 @@ const initialForm = {
 
 const suggestedLevels = ['Native', 'Fluent', 'Advanced', 'Intermediate', 'Beginner']
 
+const inputCls =
+  'w-full rounded bg-[#1f2029] px-3.5 py-2.5 text-sm text-[#d3d3d3] placeholder:text-[#7e808c] focus:outline-none focus:ring-1 focus:ring-[#ffeba7]/60'
+
 export default function Languages() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -104,15 +107,15 @@ export default function Languages() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Languages</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-[#f5f5f5]">Languages</h2>
+          <p className="mt-1 text-sm text-[#9ca3af]">
             Manage both programming and spoken (human) languages.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7]"
         >
           <Plus className="h-4 w-4" />
           Add Language
@@ -120,20 +123,20 @@ export default function Languages() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-indigo-600" />
+        <div className="flex items-center justify-center py-16 text-[#9ca3af]">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#ffeba7]" />
           Loading languages...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
-          <LanguagesIcon className="mx-auto h-10 w-10 text-slate-300" />
-          <p className="mt-3 text-sm font-medium text-slate-700">No languages yet</p>
+        <div className="rounded-xl border border-dashed border-[#353746] bg-[#2a2b38] py-16 text-center">
+          <LanguagesIcon className="mx-auto h-10 w-10 text-[#5e6681]" />
+          <p className="mt-3 text-sm font-medium text-[#f5f5f5]">No languages yet</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-[#353746] bg-[#2a2b38] shadow-lg">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-[#353746] bg-[#1f2029]/60 text-xs font-semibold uppercase tracking-wide text-[#9ca3af]">
                 <tr>
                   <th className="px-5 py-3.5">Name</th>
                   <th className="px-5 py-3.5">Type</th>
@@ -141,28 +144,28 @@ export default function Languages() {
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#353746]/70">
                 {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4 font-medium text-slate-900">{item.name}</td>
+                  <tr key={item.id} className="transition hover:bg-[#1f2029]/40">
+                    <td className="px-5 py-4 font-medium text-[#f5f5f5]">{item.name}</td>
                     <td className="px-5 py-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
                           item.type === 'programming'
-                            ? 'bg-indigo-50 text-indigo-700'
-                            : 'bg-purple-50 text-purple-700'
+                            ? 'bg-[#ffeba7]/15 text-[#ffeba7]'
+                            : 'bg-[#5e6681]/30 text-[#d3d3d3]'
                         }`}
                       >
                         {item.type}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{item.level}</td>
+                    <td className="px-5 py-4 text-[#d3d3d3]">{item.level}</td>
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                          className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
@@ -170,7 +173,7 @@ export default function Languages() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-red-500/15 hover:text-red-400"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -193,13 +196,13 @@ export default function Languages() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+            <div className="rounded bg-red-500/15 px-4 py-2.5 text-sm text-red-300 ring-1 ring-red-500/30">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Language Name *
             </label>
             <input
@@ -208,19 +211,19 @@ export default function Languages() {
               placeholder="e.g., PHP, JavaScript, English, French"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className={inputCls}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Type *
             </label>
             <select
               required
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className={inputCls}
             >
               <option value="programming">Programming</option>
               <option value="human">Human</option>
@@ -228,7 +231,7 @@ export default function Languages() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Level *
             </label>
             <input
@@ -238,7 +241,7 @@ export default function Languages() {
               placeholder="e.g., Native, Fluent, Advanced, Intermediate"
               value={form.level}
               onChange={(e) => setForm({ ...form, level: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className={inputCls}
             />
             <datalist id="language-levels">
               {suggestedLevels.map((lvl) => (
@@ -247,20 +250,20 @@ export default function Languages() {
             </datalist>
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-3 border-t border-[#353746] pt-4">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded bg-[#1f2029] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#d3d3d3] transition hover:bg-[#353746]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-5 py-2 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7] disabled:opacity-60"
             >
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {editing ? 'Update Language' : 'Create Language'}
             </button>
           </div>

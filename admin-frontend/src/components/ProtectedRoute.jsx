@@ -7,9 +7,9 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3 text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+      <div className="flex min-h-screen items-center justify-center bg-[#1f2029]">
+        <div className="flex items-center gap-3 text-[#d3d3d3]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#ffeba7]" />
           <span className="text-sm font-medium">Checking session...</span>
         </div>
       </div>

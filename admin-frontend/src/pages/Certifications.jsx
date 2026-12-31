@@ -21,6 +21,9 @@ const initialForm = {
   image: null,
 }
 
+const inputCls =
+  'w-full rounded bg-[#1f2029] px-3.5 py-2.5 text-sm text-[#d3d3d3] placeholder:text-[#7e808c] focus:outline-none focus:ring-1 focus:ring-[#ffeba7]/60'
+
 export default function Certifications() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -134,15 +137,15 @@ export default function Certifications() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Certifications</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-[#f5f5f5]">Certifications</h2>
+          <p className="mt-1 text-sm text-[#9ca3af]">
             Manage your certificates, badges, and credential links.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7]"
         >
           <Plus className="h-4 w-4" />
           Add Certification
@@ -150,15 +153,15 @@ export default function Certifications() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-indigo-600" />
+        <div className="flex items-center justify-center py-16 text-[#9ca3af]">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#ffeba7]" />
           Loading certifications...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
-          <Award className="mx-auto h-10 w-10 text-slate-300" />
-          <p className="mt-3 text-sm font-medium text-slate-700">No certifications yet</p>
-          <p className="mt-1 text-xs text-slate-500">
+        <div className="rounded-xl border border-dashed border-[#353746] bg-[#2a2b38] py-16 text-center">
+          <Award className="mx-auto h-10 w-10 text-[#5e6681]" />
+          <p className="mt-3 text-sm font-medium text-[#f5f5f5]">No certifications yet</p>
+          <p className="mt-1 text-xs text-[#9ca3af]">
             Click &ldquo;Add Certification&rdquo; to add your first certificate.
           </p>
         </div>
@@ -167,9 +170,9 @@ export default function Certifications() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="flex flex-col overflow-hidden rounded-xl border border-[#353746] bg-[#2a2b38] shadow-lg transition hover:border-[#ffeba7]/40"
             >
-              <div className="h-40 bg-slate-100">
+              <div className="h-40 bg-[#1f2029]">
                 {item.image_path ? (
                   <img
                     src={item.image_path}
@@ -177,27 +180,27 @@ export default function Certifications() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-slate-300">
+                  <div className="flex h-full items-center justify-center text-[#5e6681]">
                     <Award className="h-10 w-10" />
                   </div>
                 )}
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
-                <p className="mt-1 text-sm font-medium text-indigo-600">
+                <h3 className="text-base font-semibold text-[#f5f5f5]">{item.name}</h3>
+                <p className="mt-1 text-sm font-medium text-[#ffeba7]">
                   {item.issuing_organization}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Issued: {item.issue_date}</p>
+                <p className="mt-1 text-xs text-[#9ca3af]">Issued: {item.issue_date}</p>
 
-                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 mt-4">
+                <div className="mt-auto flex items-center justify-between border-t border-[#353746] pt-4 mt-4">
                   <div>
                     {item.credential_url && (
                       <a
                         href={item.credential_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#ffeba7] transition hover:text-[#f5f5f5]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         View Credential
@@ -209,7 +212,7 @@ export default function Certifications() {
                     <button
                       type="button"
                       onClick={() => openEdit(item)}
-                      className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                      className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-[#1f2029] hover:text-[#ffeba7]"
                       title="Edit"
                     >
                       <Pencil className="h-4 w-4" />
@@ -217,7 +220,7 @@ export default function Certifications() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(item)}
-                      className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      className="rounded-lg p-1.5 text-[#9ca3af] transition hover:bg-red-500/15 hover:text-red-400"
                       title="Delete"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -237,13 +240,13 @@ export default function Certifications() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+            <div className="rounded bg-red-500/15 px-4 py-2.5 text-sm text-red-300 ring-1 ring-red-500/30">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Name *
             </label>
             <input
@@ -251,13 +254,13 @@ export default function Certifications() {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className={inputCls}
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
                 Issuing Organization *
               </label>
               <input
@@ -267,12 +270,12 @@ export default function Certifications() {
                 onChange={(e) =>
                   setForm({ ...form, issuing_organization: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className={inputCls}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
                 Issue Date *
               </label>
               <input
@@ -280,13 +283,13 @@ export default function Certifications() {
                 required
                 value={form.issue_date}
                 onChange={(e) => setForm({ ...form, issue_date: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className={inputCls}
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Credential URL
             </label>
             <input
@@ -294,12 +297,12 @@ export default function Certifications() {
               placeholder="https://..."
               value={form.credential_url}
               onChange={(e) => setForm({ ...form, credential_url: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className={inputCls}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-[#d3d3d3]">
               Certificate Image
             </label>
             <div className="flex items-center gap-4">
@@ -307,10 +310,10 @@ export default function Certifications() {
                 <img
                   src={preview}
                   alt="Preview"
-                  className="h-20 w-32 rounded-xl border border-slate-200 object-cover"
+                  className="h-20 w-32 rounded border border-[#353746] object-cover"
                 />
               ) : (
-                <div className="flex h-20 w-32 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-[#5e6681] bg-[#1f2029] text-[#5e6681]">
                   <ImagePlus className="h-6 w-6" />
                 </div>
               )}
@@ -318,25 +321,25 @@ export default function Certifications() {
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={handleImageChange}
-                className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                className="block w-full text-xs text-[#d3d3d3] file:mr-3 file:rounded file:border-0 file:bg-[#1f2029] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#ffeba7] hover:file:bg-[#353746]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-3 border-t border-[#353746] pt-4">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded bg-[#1f2029] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#d3d3d3] transition hover:bg-[#353746]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded bg-[#ffeba7] px-5 py-2 text-xs font-bold uppercase tracking-wide text-[#5e6681] shadow-[0_8px_24px_0_rgb(255_235_167_/_20%)] transition-all duration-300 hover:bg-[#5e6681] hover:text-[#ffeba7] disabled:opacity-60"
             >
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {editing ? 'Update Certification' : 'Create Certification'}
             </button>
           </div>

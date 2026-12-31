@@ -15,10 +15,10 @@ export default function Toast({ toast, onClose }) {
   return (
     <div className="fixed bottom-5 right-5 z-50 max-w-sm">
       <div
-        className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+        className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium shadow-2xl ${
           isError
-            ? 'border-red-200 bg-red-50 text-red-800'
-            : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+            ? 'border-red-500/30 bg-[#2a2b38] text-red-300'
+            : 'border-[#ffeba7]/40 bg-[#2a2b38] text-[#ffeba7]'
         }`}
       >
         {isError ? (
@@ -30,7 +30,7 @@ export default function Toast({ toast, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="rounded p-0.5 opacity-60 transition hover:opacity-100"
+          className="rounded p-0.5 opacity-70 transition hover:opacity-100"
           aria-label="Dismiss notification"
         >
           <X className="h-4 w-4" />
